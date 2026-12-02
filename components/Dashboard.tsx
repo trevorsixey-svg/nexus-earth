@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useMemo,useState} from "react";
+import type {ReactNode} from "react";
 import {Activity,ArrowUpRight,Globe2,Layers3,Radio,RefreshCw,Satellite,Search,ShieldCheck,Zap,ExternalLink} from "lucide-react";
 import EarthGlobe from "@/components/EarthGlobe";
 import {filterEvents} from "@/lib/events";
@@ -25,5 +26,5 @@ export default function Dashboard(){
   <footer><a className="brand" href="#top"><span className="brand-mark"><Globe2 size={18}/></span><span>NEXUS<span className="brand-light">EARTH</span><small>PLANETARY INTELLIGENCE</small></span></a><span>RESEARCH PREVIEW · NOT AN EMERGENCY ALERT SERVICE</span><span>© 2026 NEXUS EARTH</span></footer>
  </main>
 }
-function Metric({icon,label,value,detail}:{icon:React.ReactNode;label:string;value:string;detail:string}){return <div className="metric"><div className="metric-top">{icon}<span>{label}</span></div><strong>{value}</strong><small>{detail}</small></div>}
+function Metric({icon,label,value,detail}:{icon:ReactNode;label:string;value:string;detail:string}){return <div className="metric"><div className="metric-top">{icon}<span>{label}</span></div><strong>{value}</strong><small>{detail}</small></div>}
 function Detail({label,value}:{label:string;value:string}){return <div className="detail-cell"><span>{label}</span><strong>{value}</strong></div>}
