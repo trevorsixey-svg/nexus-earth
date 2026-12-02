@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useMemo,useState} from "react";
+import {useCallback,useEffect,useMemo,useState} from "react";
 import type {ReactNode} from "react";
 import {Activity,ArrowUpRight,Globe2,Layers3,Radio,RefreshCw,Satellite,Search,ShieldCheck,Zap,ExternalLink} from "lucide-react";
 import EarthGlobe from "@/components/EarthGlobe";
@@ -8,8 +8,8 @@ import type {EarthEvent,EventsPayload} from "@/lib/types";
 const categories=[{id:"all",label:"All signals"},{id:"wildfires",label:"Wildfires"},{id:"severeStorms",label:"Storms"},{id:"volcanoes",label:"Volcanoes"},{id:"floods",label:"Floods"},{id:"seaLakeIce",label:"Sea & ice"}];
 export default function Dashboard(){
  const [payload,setPayload]=useState<EventsPayload|null>(null),[category,setCategory]=useState("all"),[query,setQuery]=useState(""),[selected,setSelected]=useState<EarthEvent|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState<string|null>(null);
- async function loadEvents(){setLoading(true);try{const response=await fetch("/api/events",{cache:"no-store"});if(!response.ok)throw new Error(`Feed returned ${response.status}`);setPayload(await response.json() as EventsPayload);setError(null)}catch(e){setError(e instanceof Error?e.message:"Unable to load Earth events")}finally{setLoading(false)}}
- useEffect(()=>{void loadEvents()},[]);
+ const loadEvents=useCallback(async()=>{setLoading(true);try{const response=await fetch("/api/events",{cache:"no-store"});if(!response.ok)throw new Error(`Feed returned ${response.status}`);setPayload(await response.json() as EventsPayload);setError(null)}catch(e){setError(e instanceof Error?e.message:"Unable to load Earth events")}finally{setLoading(false)}},[]);
+ useEffect(()=>{void loadEvents()},[loadEvents]);
  const filtered=useMemo(()=>{const list=filterEvents(payload?.events??[],category),term=query.trim().toLowerCase();return term?list.filter(e=>`${e.title} ${e.categoryTitle}`.toLowerCase().includes(term)):list},[payload,category,query]);
  const live=payload?.source==="NASA EONET";
  return <main className="shell">
