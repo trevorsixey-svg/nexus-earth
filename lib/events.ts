@@ -12,26 +12,60 @@ export function filterEvents(events: EarthEvent[], category: string): EarthEvent
   return category === "all" ? events : events.filter(e => e.category === category);
 }
 
+function representativeCoordinate(geometry: Record<string, unknown>): [number, number] | null {
+  const type = String(geometry.type ?? "");
+  const coordinates = geometry.coordinates;
+  if (!Array.isArray(coordinates)) return null;
+  const points: unknown[] = [];
+  const collect = (value: unknown): void => {
+    if (!Array.isArray(value)) return;
+    if (value.length >= 2 && typeof value[0] === "number" && typeof value[1] === "number") {
+      points.push(value);
+      return;
+    }
+    value.forEach(collect);
+  };
+  if (type === "Point") points.push(coordinates);
+  else collect(coordinates);
+  const valid = points
+    .map(point => point as number[])
+    .filter(point => Number.isFinite(point[0]) && Number.isFinite(point[1]) &&
+      Math.abs(point[1]) <= 90 && Math.abs(point[0]) <= 180);
+  if (!valid.length) return null;
+  const longitude = valid.reduce((sum, point) => sum + point[0], 0) / valid.length;
+  const latitude = valid.reduce((sum, point) => sum + point[1], 0) / valid.length;
+  return [longitude, latitude];
+}
+
 export function normaliseEonetEvent(raw: unknown): EarthEvent | null {
   if (!raw || typeof raw !== "object") return null;
   const item = raw as Record<string, unknown>;
   const geometry = Array.isArray(item.geometry) ? item.geometry as Record<string, unknown>[] : [];
-  const latest = [...geometry].reverse().find(g => {
-    const coords = g.coordinates;
-    return Array.isArray(coords) && coords.length >= 2 &&
-      Number.isFinite(Number(coords[0])) && Number.isFinite(Number(coords[1])) &&
-      Math.abs(Number(coords[1])) <= 90 && Math.abs(Number(coords[0])) <= 180;
-  });
-  if (!latest || !Array.isArray(latest.coordinates)) return null;
-  const coords = latest.coordinates as number[];
+  let latest: Record<string, unknown> | undefined;
+  let coordinate: [number, number] | null = null;
+  for (const candidate of [...geometry].reverse()) {
+    const point = representativeCoordinate(candidate);
+    if (point) {
+      latest = candidate;
+      coordinate = point;
+      break;
+    }
+  }
+  if (!latest || !coordinate) return null;
   const categories = Array.isArray(item.categories) ? item.categories as Record<string, unknown>[] : [];
   const sources = Array.isArray(item.sources) ? item.sources as Record<string, unknown>[] : [];
   const category = categories[0] ?? {};
   const url = typeof sources[0]?.url === "string" ? String(sources[0].url) : undefined;
   return {
-    id:String(item.id ?? "unknown"), title:String(item.title ?? "Untitled Earth event"),
-    category:String(category.id ?? "other"), categoryTitle:String(category.title ?? "Other"),
-    status:item.closed ? "closed" : "open", date:String(latest.date ?? ""),
-    longitude:Number(coords[0]), latitude:Number(coords[1]), source:"NASA EONET", url
+    id: String(item.id ?? "unknown"),
+    title: String(item.title ?? "Untitled Earth event"),
+    category: String(category.id ?? "other"),
+    categoryTitle: String(category.title ?? "Other"),
+    status: item.closed ? "closed" : "open",
+    date: String(latest.date ?? ""),
+    longitude: coordinate[0],
+    latitude: coordinate[1],
+    source: "NASA EONET",
+    url
   };
 }
