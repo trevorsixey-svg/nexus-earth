@@ -14,7 +14,7 @@ export default function EarthGlobe({events,selectedId,onSelect}:Props){
         globeImageUrl:"https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg",
         bumpImageUrl:"https://unpkg.com/three-globe/example/img/earth-topology.png",
         pointsData:events,pointLat:(d:any)=>d.latitude,pointLng:(d:any)=>d.longitude,
-        pointAltitude:(d:any)=>d.id===selectedId?.16:.075,pointRadius:(d:any)=>d.id===selectedId?.48:.25,
+        pointAltitude:(d:any)=>d.id === selectedId ? 0.16 : 0.075,pointRadius:(d:any)=>d.id === selectedId ? 0.48 : 0.25,
         pointColor:(d:any)=>d.id===selectedId?"#fff":(colors[d.category]??"#5eead4"),
         pointLabel:(d:any)=>`${d.title}<br/>${d.categoryTitle} · ${d.source}`,
         onPointClick:(d:EarthEvent)=>callback.current(d)
@@ -32,6 +32,6 @@ export default function EarthGlobe({events,selectedId,onSelect}:Props){
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[]);
   useEffect(()=>{globe.current?.pointsData(events)},[events]);
-  useEffect(()=>{if(globe.current){globe.current.pointAltitude((d:any)=>d.id===selectedId?.16:.075);globe.current.pointRadius((d:any)=>d.id===selectedId?.48:.25);globe.current.pointColor((d:any)=>d.id===selectedId?"#fff":(colors[d.category]??"#5eead4"))}},[selectedId]);
+  useEffect(()=>{if(globe.current){globe.current.pointAltitude((d:any)=>d.id === selectedId ? 0.16 : 0.075);globe.current.pointRadius((d:any)=>d.id === selectedId ? 0.48 : 0.25);globe.current.pointColor((d:any)=>d.id===selectedId?"#fff":(colors[d.category]??"#5eead4"))}},[selectedId]);
   return <div className="globe-host" ref={host} aria-label="Interactive three-dimensional Earth globe"/>;
 }
