@@ -1,4 +1,4 @@
-import type { EarthEvent } from "@/lib/types";
+import type { EarthEvent } from "./types";
 
 export const DEMO_EVENTS: EarthEvent[] = [
   {id:"demo-fire-1",title:"Illustrative wildfire activity — Western North America",category:"wildfires",categoryTitle:"Wildfires",status:"demo",date:"2026-12-01",latitude:39.2,longitude:-120.4,source:"DEMO DATA"},
