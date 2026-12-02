@@ -36,7 +36,8 @@ export default function EarthGlobe({events,selectedId,onSelect}:Props){
   return <div className="globe-host" ref={host} aria-label="Interactive three-dimensional Earth globe"/>;
 }
 function escapeHtml(value:string):string {
-  return value.replace(/[&<>"']/g,char=>({
+  const entities:Record<string,string> = {
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  })[char] ?? char);
+  };
+  return value.replace(/[&<>"']/g,char=>entities[char] ?? char);
 }
